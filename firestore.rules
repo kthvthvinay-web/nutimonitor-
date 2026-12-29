@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'kthvthvinay@gmail.com',
+        'uditsatija2018@gmail.com'
+      ];
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /admins/{adminId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /fcm_tokens/{email} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /doctors/{doctorId} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /hospitals/{hospitalId} {
+      allow read, write: if isSignedIn();
+
+      match /doctors/{doctorId} {
+        allow read, write: if isSignedIn();
+
+        match /patients/{patientId} {
+          allow read, write: if isSignedIn();
+
+          match /{subcollection}/{docId} {
+            allow read, write: if isSignedIn() && subcollection in [
+              'daily_records',
+              'activities',
+              'sugar_logs',
+              'gpaq_assessments',
+              'waist_logs',
+              'meals',
+              'blood_sugar'
+            ];
+          }
+        }
+      }
+    }
+
+    match /patients/{patientId} {
+      allow read, write: if isSignedIn();
+
+      match /{subcollection}/{docId} {
+        allow read, write: if isSignedIn() && subcollection in [
+          'daily_records',
+          'activities',
+          'sugar_logs',
+          'gpaq_assessments',
+          'waist_logs',
+          'meals',
+          'blood_sugar'
+        ];
+      }
+    }
+  }
+}

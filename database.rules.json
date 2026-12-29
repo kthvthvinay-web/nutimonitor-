@@ -1,0 +1,55 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+
+    "patients": {
+      ".indexOn": ["email"],
+      ".read": "auth != null",
+      "$key": {
+        ".write": "auth != null"
+      }
+    },
+
+    "doctors": {
+      ".indexOn": ["email"],
+      ".read": "auth != null",
+      "$key": {
+        ".write": "auth != null"
+      }
+    },
+
+    "hospitals": {
+      ".indexOn": ["email"],
+      ".read": "auth != null",
+      "$key": {
+        ".write": "auth != null"
+      }
+    },
+
+    "admins": {
+      ".indexOn": ["email"],
+      ".read": "auth != null",
+      "$key": {
+        ".write": "auth != null && (auth.token.email == 'kthvthvinay@gmail.com' || auth.token.email == 'uditsatija2018@gmail.com')"
+      }
+    },
+
+    "system_config": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.email == 'kthvthvinay@gmail.com' || auth.token.email == 'uditsatija2018@gmail.com')"
+    },
+
+    "sync_events": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
